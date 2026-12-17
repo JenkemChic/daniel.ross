@@ -197,7 +197,13 @@ function startDirtLENS(canvas,M){
  }
  gl_FragColor=vec4(col,1.);}`;
  const VST=`attribute vec3 p,n;attribute vec2 uv;uniform mat4 mvp,model;varying vec2 U;varying vec3 N;void main(){gl_Position=mvp*vec4(p,1.);U=uv;N=mat3(model)*n;}`;
- const FST=`precision mediump float;varying vec2 U;varying vec3 N;uniform sampler2D tex;void main(){vec3 l=normalize(vec3(-.5,.7,.8));float d=.89+.11*max(dot(normalize(N),l),0.);gl_FragColor=vec4(texture2D(tex,vec2(1.0-U.x,U.y)).rgb*d,1.);}`;
+ const FST=`precision mediump float;varying vec2 U;varying vec3 N;uniform sampler2D tex;void main(){vec3 l=normalize(vec3(-.5,.7,.8));float d=.89+.11*max(dot(normalize(N),l),0.);
+  vec2 uv=vec2(1.0-U.x,U.y);
+  // Frame the soil to the right of the field scale. Preserve the sidebar and letterbox.
+  if(uv.x>=0.25 && abs(uv.y-0.5)<0.35833){
+    uv=vec2(1.,0.5)+(uv-vec2(1.,0.5))*(212./240.);
+  }
+  gl_FragColor=vec4(texture2D(tex,uv).rgb*d,1.);}`;
 
  const pc=pr(VS,FS),pt=pr(VST,FST);
 
